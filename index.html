@@ -71,8 +71,27 @@
       </section>
 
       <section id="reports" class="page-section">
-        <div class="section-heading"><p class="eyebrow">DOCUMENTATION</p><h1>Rapports</h1><p class="muted">Cette rubrique accueillera l'éditeur de rapports dans la prochaine étape.</p></div>
-        <article class="panel coming-soon"><span class="large-icon">▤</span><h2>Éditeur de rapports à venir</h2><p>Nous ajouterons la rédaction structurée, les tableaux, les photos avec légendes, puis l'export en PDF et Word.</p><p class="hint">Les rapports seront ensuite reliés à Google Drive pour être partagés avec l'équipe.</p></article>
+        <div class="section-heading"><p class="eyebrow">DOCUMENTATION</p><h1>Rédiger un rapport</h1><p class="muted">Rédigez un rapport, insérez un tableau ou des photos, puis enregistrez-le.</p></div>
+        <form id="reportForm" class="panel form-panel">
+          <div class="form-grid">
+            <label class="full">Titre du rapport <span>*</span><input id="reportTitle" required placeholder="Ex. Rapport de formation des volontaires"></label>
+            <label>Projet<input id="reportProject" placeholder="Ex. ACACIA"></label>
+            <label>Date du rapport<input id="reportDate" type="date"></label>
+          </div>
+          <div class="editor-tools">
+            <button type="button" class="tool-btn" data-cmd="bold"><b>G</b></button>
+            <button type="button" class="tool-btn" data-cmd="italic"><i>I</i></button>
+            <button type="button" class="tool-btn" data-cmd="underline"><u>S</u></button>
+            <button type="button" class="tool-btn" data-cmd="insertUnorderedList">• Liste</button>
+            <button type="button" class="tool-btn" data-cmd="formatBlock" data-value="h2">Titre</button>
+            <button type="button" class="tool-btn" id="insertTable">＋ Tableau</button>
+            <label class="tool-btn upload-photo">＋ Photo<input type="file" id="reportPhoto" accept="image/*" hidden></label>
+          </div>
+          <div id="reportEditor" class="report-editor" contenteditable="true"><h2>1. Contexte et objectifs</h2><p>Présentez le contexte et les objectifs de l'activité.</p><h2>2. Déroulement de l'activité</h2><p>Décrivez les principales étapes.</p><h2>3. Résultats et recommandations</h2><p>Présentez les résultats obtenus et les recommandations.</p></div>
+          <p class="hint">Les rapports et photos sont enregistrés localement dans ce navigateur. Évitez les fichiers volumineux dans cette version de test.</p>
+          <div class="form-actions"><button type="button" class="secondary" id="clearReport">Nouveau rapport</button><button type="button" class="secondary" id="exportWord">Exporter Word</button><button type="button" class="secondary" id="exportPdf">Imprimer / PDF</button><button type="submit" class="primary">Enregistrer</button></div>
+        </form>
+        <article class="panel"><div class="panel-heading"><div><h2>Rapports enregistrés</h2><p class="muted">Rapports sauvegardés sur cet appareil</p></div></div><div id="savedReports" class="activity-list"><div class="empty">Aucun rapport enregistré.</div></div></article>
       </section>
       <footer>Plateforme de suivi des activités · Prototype V1</footer>
     </main>
