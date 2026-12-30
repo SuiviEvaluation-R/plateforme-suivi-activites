@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b57">
+  <meta name="description" content="Plateforme de suivi des activités et rapports">
+  <title>Suivi des activités</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">SA</span><div><strong>Suivi des activités</strong><small>Gestion de projets</small></div></div>
+    <button class="menu-btn" id="menuBtn" aria-label="Afficher le menu">☰</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <p class="nav-label">MENU PRINCIPAL</p>
+      <a class="nav-link active" href="#dashboard">▦ Tableau de bord</a>
+      <a class="nav-link" href="#activities">▣ Activités réalisées</a>
+      <a class="nav-link" href="#new-activity">＋ Nouvelle activité</a>
+      <a class="nav-link" href="#reports">▤ Rapports</a>
+      <div class="sidebar-note"><strong>Version 1</strong><p>Les données de démonstration sont conservées dans ce navigateur.</p></div>
+    </aside>
+
+    <main class="main">
+      <section id="dashboard" class="page-section">
+        <div class="welcome">
+          <div><p class="eyebrow">ESPACE DE TRAVAIL</p><h1>Tableau de bord</h1><p class="muted">Suivez et organisez les activités de vos projets.</p></div>
+          <button class="primary" id="addTop">＋ Ajouter une activité</button>
+        </div>
+        <div class="stats">
+          <article class="stat-card"><span class="stat-icon blue">▣</span><div><p>Activités enregistrées</p><strong id="totalActivities">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><div><p>Activités réalisées</p><strong id="doneActivities">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon orange">◷</span><div><p>À suivre</p><strong id="pendingActivities">0</strong></div></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Activités récentes</h2><p class="muted">Les dernières activités saisies</p></div><a href="#activities">Tout afficher →</a></div>
+          <div id="recentList" class="activity-list"><div class="empty">Aucune activité enregistrée pour le moment.</div></div>
+        </article>
+      </section>
+
+      <section id="new-activity" class="page-section">
+        <div class="section-heading"><p class="eyebrow">ENREGISTREMENT</p><h1>Nouvelle activité</h1><p class="muted">Renseignez les informations principales de l'activité.</p></div>
+        <form id="activityForm" class="panel form-panel">
+          <div class="form-grid">
+            <label class="full">Intitulé de l'activité <span>*</span><input name="title" required placeholder="Ex. Formation des volontaires en GRC"></label>
+            <label>Projet<input name="project" placeholder="Ex. ACACIA"></label>
+            <label>Type d'activité<select name="type"><option>Formation</option><option>Sensibilisation</option><option>Suivi-évaluation</option><option>Distribution</option><option>Réunion</option><option>Autre</option></select></label>
+            <label>Date de réalisation <span>*</span><input name="date" type="date" required></label>
+            <label>Statut<select name="status"><option>Réalisée</option><option>En cours</option><option>À réaliser</option></select></label>
+            <label>Région<input name="region" placeholder="Ex. Sofia"></label>
+            <label>District<input name="district" placeholder="Ex. Antsohihy"></label>
+            <label>Commune<input name="commune" placeholder="Nom de la commune"></label>
+            <label>Fokontany<input name="fokontany" placeholder="Nom du fokontany"></label>
+            <label>Nombre de participants<input name="participants" type="number" min="0" placeholder="0"></label>
+            <label class="full">Description / résultats obtenus<textarea name="description" rows="5" placeholder="Décrivez brièvement l'activité et les résultats obtenus..."></textarea></label>
+            <label class="full">Photo ou document (facultatif)<input name="attachment" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></label>
+          </div>
+          <p class="hint">Dans cette première version, les pièces jointes ne sont pas encore envoyées vers Google Drive.</p>
+          <div class="form-actions"><button type="reset" class="secondary">Effacer</button><button type="submit" class="primary">Enregistrer l'activité</button></div>
+        </form>
+      </section>
+
+      <section id="activities" class="page-section">
+        <div class="section-heading"><p class="eyebrow">SUIVI</p><h1>Activités réalisées</h1><p class="muted">Recherchez et consultez les activités enregistrées sur cet appareil.</p></div>
+        <div class="toolbar"><input id="searchInput" type="search" placeholder="Rechercher une activité, commune, projet..."><select id="statusFilter"><option value="">Tous les statuts</option><option>Réalisée</option><option>En cours</option><option>À réaliser</option></select></div>
+        <div id="allActivities" class="activity-list"><div class="empty">Aucune activité enregistrée.</div></div>
+      </section>
+
+      <section id="reports" class="page-section">
+        <div class="section-heading"><p class="eyebrow">DOCUMENTATION</p><h1>Rapports</h1><p class="muted">Cette rubrique accueillera l'éditeur de rapports dans la prochaine étape.</p></div>
+        <article class="panel coming-soon"><span class="large-icon">▤</span><h2>Éditeur de rapports à venir</h2><p>Nous ajouterons la rédaction structurée, les tableaux, les photos avec légendes, puis l'export en PDF et Word.</p><p class="hint">Les rapports seront ensuite reliés à Google Drive pour être partagés avec l'équipe.</p></article>
+      </section>
+      <footer>Plateforme de suivi des activités · Prototype V1</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>

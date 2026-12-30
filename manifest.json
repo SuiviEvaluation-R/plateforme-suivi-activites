@@ -1,0 +1,10 @@
+{
+  "name": "Suivi des activités",
+  "short_name": "Suivi activités",
+  "description": "Plateforme de suivi des activités et rapports",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#173b57",
+  "icons": []
+}
