@@ -130,3 +130,139 @@ html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Arial
     overflow: visible;
   }
 }
+
+
+/* Correctif V5 : le tableau des participants reste dans la largeur du rapport */
+.participants-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+.participants-table-wrap .participants-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  box-sizing: border-box;
+}
+.participants-table-wrap .participants-table th,
+.participants-table-wrap .participants-table td {
+  width: auto;
+  min-width: 0;
+  max-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.participants-table-wrap .participants-table input,
+.participants-table-wrap .participants-table select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+@media (max-width: 900px) {
+  .participants-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .participants-table-wrap .participants-table {
+    font-size: 8px;
+  }
+  .participants-table-wrap .participants-table th,
+  .participants-table-wrap .participants-table td {
+    padding: 2px 1px;
+  }
+  .participants-table-wrap .participants-table input {
+    font-size: 8px;
+    padding: 2px 0;
+  }
+}
+
+
+/* V6 — verrouillage strict du tableau dans le gabarit du rapport */
+.report-paper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.report-paper .report-block,
+.report-paper .table-scroll,
+.report-paper .participants-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.report-paper .table-scroll {
+  overflow: hidden !important;
+}
+.report-paper .participants-table-wrap {
+  overflow: hidden !important;
+}
+.report-paper .participants-table-wrap .participants-table {
+  display: table;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  border-collapse: collapse;
+  font-size: clamp(6px, 0.72vw, 9px) !important;
+}
+.report-paper .participants-table-wrap .participants-table th,
+.report-paper .participants-table-wrap .participants-table td {
+  width: calc(100% / 14);
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 3px 1px !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.report-paper .participants-table-wrap .participants-table th[colspan="7"] {
+  width: 50%;
+  font-size: 9px;
+}
+.report-paper .participants-table-wrap .participants-table input {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 22px;
+  padding: 2px 0 !important;
+  margin: 0;
+  border: 1px solid #aebbc6;
+  border-radius: 2px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 8px !important;
+}
+@media (max-width: 760px) {
+  .report-paper .participants-table-wrap .participants-table {
+    font-size: 6px !important;
+  }
+  .report-paper .participants-table-wrap .participants-table th,
+  .report-paper .participants-table-wrap .participants-table td {
+    padding: 2px 0 !important;
+  }
+  .report-paper .participants-table-wrap .participants-table input {
+    height: 20px;
+    font-size: 7px !important;
+  }
+}
+@media print {
+  .report-paper .table-scroll,
+  .report-paper .participants-table-wrap {
+    overflow: visible !important;
+  }
+  .report-paper .participants-table-wrap .participants-table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
