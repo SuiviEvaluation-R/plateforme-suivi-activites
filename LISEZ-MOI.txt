@@ -1,0 +1,27 @@
+PLATEFORME DE SUIVI DES ACTIVITES — VERSION 1
+
+1. Décompressez le fichier ZIP dans un dossier de votre ordinateur.
+2. Installez Visual Studio Code : https://code.visualstudio.com/
+3. Ouvrez Visual Studio Code.
+4. Cliquez sur File > Open Folder (Fichier > Ouvrir un dossier).
+5. Sélectionnez le dossier Plateforme_Suivi_Activites_V1.
+6. Ouvrez index.html.
+7. Pour un premier aperçu, double-cliquez sur index.html dans l'Explorateur Windows : il s'ouvrira dans votre navigateur.
+
+IMPORTANT :
+- Cette V1 est un prototype local. Les activités sont enregistrées dans le stockage du navigateur de l'appareil utilisé.
+- Les données ne sont PAS encore partagées avec votre équipe et ne sont PAS synchronisées avec Google Sheets.
+- Les pièces jointes ne sont pas encore téléversées vers Google Drive.
+- Ne saisissez pas de données personnelles ou confidentielles réelles dans ce prototype.
+- Pour tester le service worker et préparer l'installation PWA, il faudra ensuite lancer le site sur un hébergement HTTPS ou un serveur local adapté.
+- La prochaine étape sera la connexion sécurisée à Google Sheets et Google Drive, puis l'éditeur de rapports avec tableaux, photos et export PDF/Word.
+
+Ne partagez pas le dossier contenant des données réelles sans avoir mis en place les accès et protections nécessaires.
+
+\nVERSION 2 — EDITEUR DE RAPPORTS
+- Saisie de texte et mise en forme simple.
+- Insertion de tableaux et de photos (moins de 1,2 Mo par photo).
+- Enregistrement local des rapports.
+- Export Word (.doc) et impression/enregistrement en PDF.
+- IMPORTANT : les rapports et photos ne sont pas encore synchronisés entre utilisateurs ni envoyés vers Google Drive.
+- Pour publier cette version, remplacez index.html, style.css et script.js dans le dépôt GitHub, puis attendez le déploiement.
