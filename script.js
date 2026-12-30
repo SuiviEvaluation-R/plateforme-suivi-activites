@@ -59,23 +59,43 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 render();
 
-
-// Canevas du rapport de mission — stockage local
-const REPORT_KEY="suivi_rapports_mission_v3";
-const reportFields=["reportName","reportFunction","reportProject","reportFunding","reportStartDate","reportEndDate","reportRegion","reportDistrict","reportCommune","reportFokontany"];
-const reportEditors=["reportObjects","reportExpected","reportActivities","reportProcess","reportProblems","reportSolutions","reportRecommendations"];
-let reportPhotos=[],reports=(()=>{try{return JSON.parse(localStorage.getItem(REPORT_KEY))||[]}catch{return []}})();
-function renderPhotoPreview(){ $("reportPhotoPreview").innerHTML=reportPhotos.map((p,i)=>`<div class="report-photo-item"><img src="${p.data}" alt="Photo de mission"><input data-caption="${i}" value="${escapeHTML(p.caption)}" placeholder="Légende de la photo"><button type="button" class="secondary" data-remove="${i}">Retirer</button></div>`).join("");}
-$("reportPhotos").addEventListener("change",e=>{Array.from(e.target.files||[]).forEach(file=>{if(!file.type.startsWith("image/"))return;if(file.size>1200000){showToast("Photo ignorée : maximum 1,2 Mo par photo.");return;}const rd=new FileReader();rd.onload=()=>{reportPhotos.push({data:rd.result,caption:file.name});renderPhotoPreview();};rd.readAsDataURL(file);});e.target.value="";});
-$("reportPhotoPreview").addEventListener("input",e=>{const i=e.target.dataset.caption;if(i!==undefined)reportPhotos[Number(i)].caption=e.target.value;});
-$("reportPhotoPreview").addEventListener("click",e=>{const i=e.target.dataset.remove;if(i!==undefined){reportPhotos.splice(Number(i),1);renderPhotoPreview();}});
-function collectMissionReport(){return {id:String(Date.now()),fields:Object.fromEntries(reportFields.map(id=>[id,$(id).value])),editors:Object.fromEntries(reportEditors.map(id=>[id,$(id).innerHTML])),participants:Array.from(document.querySelectorAll(".participant-count")).map(x=>x.value),photos:reportPhotos};}
-function saveMissionReports(){localStorage.setItem(REPORT_KEY,JSON.stringify(reports));}
-function renderMissionReports(){const h=$("savedReports");h.innerHTML=reports.length?reports.map(r=>`<div class="saved-report"><div><strong>${escapeHTML(r.fields.reportProject||"Rapport de mission")} — ${escapeHTML(r.fields.reportName||"Missionnaire")}</strong><small>${escapeHTML(r.fields.reportRegion||"Région non précisée")}</small></div><div class="saved-actions"><button class="secondary" data-open="${r.id}">Ouvrir</button><button class="secondary" data-del="${r.id}">Supprimer</button></div></div>`).join(""):'<div class="empty">Aucun rapport enregistré.</div>';}
-$("reportForm").addEventListener("submit",e=>{e.preventDefault();reports.unshift(collectMissionReport());try{saveMissionReports();renderMissionReports();showToast("Rapport enregistré sur cet appareil.");}catch{showToast("Stockage insuffisant : réduisez le nombre ou la taille des photos.");}});
-$("savedReports").addEventListener("click",e=>{const id=e.target.dataset.open,del=e.target.dataset.del;if(id){const r=reports.find(x=>x.id===id);reportFields.forEach(k=>$(k).value=r.fields[k]||"");reportEditors.forEach(k=>$(k).innerHTML=r.editors[k]||"<p></p>");document.querySelectorAll(".participant-count").forEach((x,i)=>x.value=r.participants[i]||"0");reportPhotos=r.photos||[];renderPhotoPreview();location.hash="reports";}if(del&&confirm("Supprimer ce rapport ?")){reports=reports.filter(x=>x.id!==del);saveMissionReports();renderMissionReports();}});
-$("clearReport").addEventListener("click",()=>{if(confirm("Commencer un nouveau rapport ?")){reportFields.forEach(k=>$(k).value="");reportEditors.forEach(k=>$(k).innerHTML="<p></p>");document.querySelectorAll(".participant-count").forEach(x=>x.value="0");reportPhotos=[];renderPhotoPreview();}});
-function missionReportHtml(){const r=collectMissionReport();return `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial;line-height:1.45;margin:30px}h1{text-align:center}h3{font-size:13px;margin-top:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:5px;text-align:center}img{max-width:100%;height:auto}</style></head><body><h1>RAPPORT DE MISSION</h1>${reportFields.map(k=>`<p><b>${k.replace("report","").replace(/([A-Z])/g," $1")} :</b> ${escapeHTML(r.fields[k])}</p>`).join("")}${reportEditors.map(k=>`<h3>${$(k).previousElementSibling.textContent}</h3>${$(k).innerHTML}`).join("")}<h3>PARTICIPANTS</h3><table><tr>${r.participants.map(v=>`<td>${escapeHTML(v)}</td>`).join("")}</tr></table><h3>PHOTOS</h3>${r.photos.map(p=>`<figure><img src="${p.data}"><figcaption>${escapeHTML(p.caption)}</figcaption></figure>`).join("")}</body></html>`;}
-$("exportWord").addEventListener("click",()=>{const u=URL.createObjectURL(new Blob(["\\ufeff",missionReportHtml()],{type:"application/msword"}));const a=document.createElement("a");a.href=u;a.download="Rapport_de_mission.doc";a.click();URL.revokeObjectURL(u);});
-$("exportPdf").addEventListener("click",()=>{const w=window.open("","_blank");if(!w){showToast("Autorisez les fenêtres pop-up.");return;}w.document.write(missionReportHtml());w.document.close();w.focus();setTimeout(()=>w.print(),400);});
-renderMissionReports();
+// Editeur de rapports — prototype local
+const REPORT_KEY = "suivi_rapports_v1";
+let reports = (() => { try { return JSON.parse(localStorage.getItem(REPORT_KEY)) || []; } catch { return []; } })();
+const reportEditor = $("reportEditor");
+function saveReports(){ localStorage.setItem(REPORT_KEY, JSON.stringify(reports)); }
+function safeReportName(name){ return String(name || "rapport").replace(/[\\/:*?"<>|]+/g,"-").trim(); }
+function renderReports(){
+  const host = $("savedReports");
+  if(!reports.length){ host.innerHTML = '<div class="empty">Aucun rapport enregistré.</div>'; return; }
+  host.innerHTML = reports.map(r => `<div class="saved-report"><div><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(r.project || "Projet non précisé")} · ${formatDate(r.date)}</small></div><div class="saved-actions"><button class="secondary" type="button" data-open-report="${r.id}">Ouvrir</button><button class="secondary" type="button" data-delete-report="${r.id}">Supprimer</button></div></div>`).join("");
+}
+$("reportForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("reportTitle").value.trim();
+  if(!title){ showToast("Veuillez saisir le titre du rapport."); return; }
+  reports.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),title,project:$("reportProject").value,date:$("reportDate").value,html:reportEditor.innerHTML,updatedAt:Date.now()});
+  saveReports(); renderReports(); showToast("Rapport enregistré sur cet appareil.");
+});
+$("savedReports").addEventListener("click", e => {
+  const openId=e.target.dataset.openReport, deleteId=e.target.dataset.deleteReport;
+  if(openId){const r=reports.find(x=>x.id===openId);if(!r)return;$("reportTitle").value=r.title;$("reportProject").value=r.project||"";$("reportDate").value=r.date||"";reportEditor.innerHTML=r.html;location.hash="reports";showToast("Rapport ouvert.");}
+  if(deleteId&&confirm("Supprimer ce rapport de cet appareil ?")){reports=reports.filter(x=>x.id!==deleteId);saveReports();renderReports();}
+});
+document.querySelectorAll("[data-cmd]").forEach(btn=>btn.addEventListener("click",()=>{reportEditor.focus();document.execCommand(btn.dataset.cmd,false,btn.dataset.value||null);}));
+$("insertTable").addEventListener("click",()=>{
+  const rows=Number(prompt("Nombre de lignes (1 à 10) :","3"));if(!rows||rows<1||rows>10)return;
+  const cols=Number(prompt("Nombre de colonnes (1 à 8) :","3"));if(!cols||cols<1||cols>8)return;
+  let table="<table><tbody>";for(let r=0;r<rows;r++){table+="<tr>";for(let c=0;c<cols;c++)table+=`<td>${r===0?"En-tête":" "}</td>`;table+="</tr>";}table+="</tbody></table><p></p>";
+  reportEditor.focus();document.execCommand("insertHTML",false,table);
+});
+$("reportPhoto").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>1200000){showToast("Choisissez une photo de moins de 1,2 Mo.");e.target.value="";return;}
+  const reader=new FileReader();reader.onload=()=>{reportEditor.focus();document.execCommand("insertHTML",false,`<p><img src="${reader.result}" alt="${escapeHTML(file.name)}"></p><p><em>Légende : ${escapeHTML(file.name)}</em></p>`);showToast("Photo ajoutée.");};reader.readAsDataURL(file);e.target.value="";
+});
+$("clearReport").addEventListener("click",()=>{$("reportTitle").value="";$("reportProject").value="";$("reportDate").value="";reportEditor.innerHTML="<h2>1. Contexte et objectifs</h2><p></p><h2>2. Déroulement de l'activité</h2><p></p><h2>3. Résultats et recommandations</h2><p></p>";});
+function reportDocument(){const title=$("reportTitle").value.trim()||"Rapport d'activité";return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(title)}</title><style>body{font-family:Arial;line-height:1.5;margin:35px}table{border-collapse:collapse;width:100%}td{border:1px solid #777;padding:7px}img{max-width:100%;height:auto}</style></head><body><h1>${escapeHTML(title)}</h1><p><b>Projet :</b> ${escapeHTML($("reportProject").value)} &nbsp; <b>Date :</b> ${escapeHTML($("reportDate").value)}</p>${reportEditor.innerHTML}</body></html>`;}
+$("exportWord").addEventListener("click",()=>{const blob=new Blob(["\\ufeff",reportDocument()],{type:"application/msword"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=safeReportName($("reportTitle").value)+".doc";a.click();URL.revokeObjectURL(url);});
+$("exportPdf").addEventListener("click",()=>{const w=window.open("","_blank");if(!w){showToast("Autorisez les fenêtres pop-up.");return;}w.document.write(reportDocument());w.document.close();w.focus();setTimeout(()=>w.print(),400);});
+renderReports();
